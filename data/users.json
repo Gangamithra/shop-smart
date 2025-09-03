@@ -1,0 +1,34 @@
+[
+  {
+    "name": "anu",
+    "email": "anu@gmail.com",
+    "password": "anu123",
+    "type": "user"
+  },
+  {
+    "name": "mithra",
+    "email": "gangamithra460@gmail.com",
+    "password": "mithra123",
+    "type": "admin"
+  },
+  {
+    "id": 1756710241671,
+    "name": "mithra",
+    "email": "gangamithra@gmail.com",
+    "password": "mithra13"
+  },
+  {
+    "id": 1756719313117,
+    "name": "anu",
+    "email": "anu4@gmail.com",
+    "password": "anu@123",
+    "role": "admin"
+  },
+  {
+    "id": 1756719456348,
+    "name": "mithra",
+    "email": "mithra13@gmail.com",
+    "password": "mithra@13",
+    "role": "user"
+  }
+]

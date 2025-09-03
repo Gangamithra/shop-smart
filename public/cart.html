@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Cart – Shop Smart</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<style>
+  body{font-family:Inter,Arial,sans-serif;margin:0;background:#fafafa}
+  nav{background:#111;color:#fff;display:flex;justify-content:space-between;align-items:center;padding:12px 18px}
+  nav a{color:#fff;text-decoration:none;margin-left:14px}
+  .wrap{max-width:900px;margin:24px auto;padding:0 16px}
+  .item{background:#fff;border:1px solid #eee;border-radius:10px;padding:12px;display:flex;gap:12px;align-items:center}
+  .item img{width:100px;height:80px;object-fit:cover;border-radius:8px}
+  .row{display:grid;gap:10px}
+  .foot{margin-top:12px;display:flex;justify-content:space-between;align-items:center}
+  .btn{background:#111;color:#fff;border:0;border-radius:8px;padding:10px 14px;cursor:pointer}
+</style>
+</head>
+<body>
+<nav>
+  <div>Shop Smart</div>
+  <div>
+    <a href="index.html">Home</a>
+    <a href="orders.html">Orders</a>
+    <a href="#" onclick="logout()">Logout</a>
+  </div>
+</nav>
+
+<div class="wrap">
+  <h2>Your Cart</h2>
+  <div id="list" class="row"></div>
+  <div class="foot">
+    <h3>Total: ₹<span id="total">0</span></h3>
+    <div>
+      <button class="btn" onclick="proceed()">Proceed to Billing</button>
+      <button class="btn" style="background:#c62828" onclick="clearCart()">Clear Cart</button>
+    </div>
+  </div>
+</div>
+
+<script>
+async function ensureLogin(){
+  const r = await fetch('/api/me'); const d = await r.json();
+  if(!d.session || d.session.role!=='user') location.href='login.html';
+}
+ensureLogin();
+
+async function load(){
+  const r = await fetch('/api/cart'); const d = await r.json();
+  const list = document.getElementById('list'); list.innerHTML='';
+  d.cart.forEach(p=>{
+    const el = document.createElement('div');
+    el.className='item';
+    el.innerHTML = `<img src="${p.image||''}"><div><b>${p.name}</b><div>₹${p.price}</div><small>${p.category}</small></div>`;
+    list.appendChild(el);
+  });
+  document.getElementById('total').textContent = d.total;
+}
+function proceed(){
+  load().then(()=>{
+    const total = Number(document.getElementById('total').textContent||0);
+    if(total<=0){ alert('Cart is empty'); return; }
+    location.href='billing.html';
+  });
+}
+async function clearCart(){ await fetch('/api/clear-cart',{method:'POST'}); load(); }
+async function logout(){ await fetch('/api/logout'); location.href='login.html'; }
+load();
+</script>
+</body>
+</html>

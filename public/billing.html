@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Billing – Shop Smart</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    body { font-family: Arial, sans-serif; margin: 0; padding: 0; background: #f5f5f5; }
+    nav { background: #111; color: #fff; padding: 12px 18px; display: flex; justify-content: space-between; }
+    nav a { color: #fff; text-decoration: none; margin-left: 14px; }
+    .container { max-width: 600px; margin: 40px auto; background: #fff; padding: 20px; border-radius: 10px; }
+    h2 { text-align: center; }
+    input, button { width: 100%; padding: 10px; margin: 8px 0; border: 1px solid #ccc; border-radius: 6px; }
+    button { background: #111; color: #fff; cursor: pointer; }
+    button:hover { background: #444; }
+  </style>
+</head>
+<body>
+  <nav>
+    <div>Shop Smart</div>
+    <div>
+      <a href="index.html">Home</a>
+      <a href="cart.html">Cart</a>
+      <a href="#" onclick="logout()">Logout</a>
+    </div>
+  </nav>
+
+  <div class="container">
+    <h2>Billing Details</h2>
+    <form id="billingForm">
+      <input type="text" id="name" placeholder="Full Name" required />
+      <input type="text" id="address" placeholder="Address" required />
+      <input type="email" id="email" placeholder="Gmail Address" required />
+      <input type="text" id="card" placeholder="Card Number (16 digits)" required maxlength="16" />
+      <button type="submit">Submit & Confirm Order</button>
+    </form>
+  </div>
+
+  <script>
+    document.getElementById("billingForm").addEventListener("submit", async e => {
+      e.preventDefault();
+
+      const name = document.getElementById("name").value.trim();
+      const address = document.getElementById("address").value.trim();
+      const email = document.getElementById("email").value.trim();
+      const card = document.getElementById("card").value.trim();
+
+      // ✅ Gmail validation
+      if (!/^[^\s@]+@gmail\.com$/i.test(email)) {
+        alert("Use a valid Gmail address");
+        return;
+      }
+      // ✅ 16-digit numeric card only
+      if (!/^\d{16}$/.test(card)) {
+        alert("Card number must be 16 digits");
+        return;
+      }
+
+      const r = await fetch("/api/confirm-order", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name, address, email, card })
+      });
+      const d = await r.json();
+      if (d.error) return alert(d.error);
+
+      alert("✅ Order confirmed!");
+      location.href = "orders.html";
+    });
+
+    async function logout(){ await fetch('/api/logout'); location.href='login.html'; }
+  </script>
+</body>
+</html>

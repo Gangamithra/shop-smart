@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Your Orders – Shop Smart</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    body{font-family:Arial,sans-serif;margin:0;background:#fafafa}
+    nav{background:#111;color:#fff;display:flex;justify-content:space-between;align-items:center;padding:12px 18px}
+    nav a{color:#fff;text-decoration:none;margin-left:14px}
+    .wrap{max-width:980px;margin:24px auto;padding:0 16px}
+    .order{background:#fff;border:1px solid #eee;border-radius:12px;padding:14px;margin-bottom:12px}
+    .grid{display:grid;gap:8px;margin-top:10px}
+    .item{display:flex;gap:10px;align-items:center}
+    .item img{width:80px;height:64px;object-fit:cover;border-radius:8px}
+  </style>
+</head>
+<body>
+  <nav>
+    <div>Shop Smart</div>
+    <div>
+      <a href="index.html">Home</a>
+      <a href="cart.html">Cart</a>
+      <a href="#" onclick="logout()">Logout</a>
+    </div>
+  </nav>
+
+  <div class="wrap">
+    <h2>Your Orders</h2>
+    <div id="orders"></div>
+  </div>
+
+  <script>
+    async function ensureLogin(){
+      const r = await fetch('/api/me'); 
+      const d = await r.json();
+      if(!d.session || d.session.role!=='user') location.href='login.html';
+    }
+    ensureLogin();
+
+    async function load(){
+      const r = await fetch('/api/orders'); 
+      const orders = await r.json();
+      const root = document.getElementById('orders'); 
+      root.innerHTML='';
+
+      if(!orders.length){ 
+        root.innerHTML='<p>No orders yet.</p>'; 
+        return; 
+      }
+
+      orders.slice().reverse().forEach(o=>{
+        const div = document.createElement('div'); 
+        div.className='order';
+        const when = new Date(o.when).toLocaleString();
+
+        div.innerHTML = `
+          <h3>Order #${o.id}</h3>
+          <div><small>${when}</small></div>
+          <p><b>Total:</b> ₹${o.total}</p>
+          <p><b>Ship To:</b> ${o.shipTo?.name || ''}, ${o.shipTo?.address || ''}, ${o.shipTo?.email || ''}</p>
+        `;
+
+        const grid = document.createElement('div'); 
+        grid.className='grid';
+        o.items.forEach(p=>{
+          const it = document.createElement('div'); it.className='item';
+          it.innerHTML = `<img src="${p.image||''}"><div><b>${p.name}</b><div>₹${p.price}</div></div>`;
+          grid.appendChild(it);
+        });
+
+        div.appendChild(grid);
+        root.appendChild(div);
+      });
+    }
+
+    async function logout(){ await fetch('/api/logout'); location.href='login.html'; }
+    load();
+  </script>
+</body>
+</html>

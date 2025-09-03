@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Admin – Shop Smart</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<style>
+  body{font-family:Inter,Arial,sans-serif;margin:0;background:#f4f6fb}
+  nav{background:#111;color:#fff;display:flex;justify-content:space-between;align-items:center;padding:12px 18px}
+  nav a{color:#fff;text-decoration:none;margin-left:14px}
+  .wrap{max-width:1100px;margin:24px auto;padding:0 16px}
+  .flex{display:flex;gap:16px;flex-wrap:wrap}
+  .col{flex:1;min-width:300px}
+  .card{background:#fff;border:1px solid #eee;border-radius:12px;padding:14px}
+  input{width:100%;padding:10px;border:1px solid #ddd;border-radius:8px}
+  button{padding:10px 12px;border:0;border-radius:8px;background:#111;color:#fff;cursor:pointer}
+  .pill{display:inline-flex;gap:8px;align-items:center;border:1px solid #ddd;border-radius:999px;padding:6px 10px;margin:4px 6px;background:#fff}
+  .list{display:grid;gap:10px;margin-top:10px}
+  .item{display:grid;grid-template-columns:1fr 100px 80px 120px;gap:8px;align-items:center}
+  .item input{width:100%}
+</style>
+</head>
+<body>
+<nav>
+  <div>Admin – Shop Smart</div>
+  <div>
+    <a href="index.html">User View</a>
+    <a href="#" onclick="logout()">Logout</a>
+  </div>
+</nav>
+
+<div class="wrap">
+  <div class="flex">
+    <div class="col card">
+      <h3>Categories</h3>
+      <div id="cats"></div>
+      <div style="display:flex;gap:8px;margin-top:10px">
+        <input id="newCat" placeholder="New category name"/>
+        <button onclick="addCategory()">Add</button>
+      </div>
+    </div>
+
+    <div class="col card">
+      <h3>Products (<span id="cname">none</span>)</h3>
+      <div class="list" id="plist"></div>
+
+      <h4 style="margin-top:12px">Add Product</h4>
+      <input id="pname" placeholder="Name" />
+      <input id="pprice" placeholder="Price" type="number" style="margin-top:6px"/>
+      <input id="pimage" placeholder="Image URL (optional)" style="margin-top:6px"/>
+      <button style="margin-top:8px" onclick="addProduct()">Add Product</button>
+    </div>
+  </div>
+</div>
+
+<script>
+let currentCat = null;
+
+async function ensureAdmin(){
+  const r = await fetch('/api/me'); const d = await r.json();
+  if(!d.session || d.session.role!=='admin') location.href='login.html';
+}
+ensureAdmin();
+
+async function loadCats(){
+  const r = await fetch('/api/categories'); const cats = await r.json();
+  const root = document.getElementById('cats'); root.innerHTML='';
+  cats.forEach(c=>{
+    const pill = document.createElement('div'); pill.className='pill';
+    pill.innerHTML = `<b>${c}</b>
+      <button style="background:#0f766e" onclick="selectCat('${c}')">Open</button>
+      <button style="background:#b91c1c" onclick="delCat('${c}')">Delete</button>`;
+    root.appendChild(pill);
+  });
+  if(!currentCat && cats.length) selectCat(cats[0]);
+}
+async function selectCat(cat){
+  currentCat = cat;
+  document.getElementById('cname').textContent = cat;
+  const r = await fetch('/api/products?category='+encodeURIComponent(cat));
+  const list = await r.json();
+  const root = document.getElementById('plist'); root.innerHTML='';
+  list.forEach(p=>{
+    const row = document.createElement('div'); row.className='item';
+    row.innerHTML = `
+      <div><b>${p.name}</b></div>
+      <input type="number" value="${p.price}" id="price-${p.id}">
+      <button onclick="updatePrice(${p.id})">Update</button>
+      <button style="background:#b91c1c" onclick="delProduct(${p.id})">Delete</button>`;
+    root.appendChild(row);
+  });
+}
+async function addCategory(){
+  const name = document.getElementById('newCat').value.trim();
+  if(!name) return alert('Enter name');
+  const r = await fetch('/api/add-category',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({category:name})});
+  if(r.status===200){ document.getElementById('newCat').value=''; loadCats(); }
+  else alert('Failed');
+}
+async function delCat(name){
+  if(!confirm('Delete category?')) return;
+  const r = await fetch('/api/delete-category',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({category:name})});
+  if(r.status===200){ currentCat=null; loadCats(); document.getElementById('plist').innerHTML=''; document.getElementById('cname').textContent='none'; }
+}
+async function addProduct(){
+  if(!currentCat) return alert('Select a category first');
+  const name = document.getElementById('pname').value.trim();
+  const price = Number(document.getElementById('pprice').value);
+  const image = document.getElementById('pimage').value.trim();
+  if(!name || !price) return alert('Enter name and price');
+  const r = await fetch('/api/add-product',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({category:currentCat,name,price,image})});
+  if(r.status===200){ document.getElementById('pname').value=''; document.getElementById('pprice').value=''; document.getElementById('pimage').value=''; selectCat(currentCat); }
+}
+async function updatePrice(id){
+  const price = Number(document.getElementById('price-'+id).value);
+  const r = await fetch('/api/update-product',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({category:currentCat,id,price})});
+  if(r.status===200) alert('Updated'); else alert('Failed');
+}
+async function delProduct(id){
+  if(!confirm('Delete product?')) return;
+  const r = await fetch('/api/delete-product',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({category:currentCat,id})});
+  if(r.status===200){ selectCat(currentCat); }
+}
+async function logout(){ await fetch('/api/logout'); location.href='login.html'; }
+
+loadCats();
+</script>
+</body>
+</html>

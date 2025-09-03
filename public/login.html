@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Shop Smart – Login</title>
+<style>
+  body{font-family:Inter,Arial,sans-serif;background:#f6f7fb;margin:0;display:grid;place-items:center;min-height:100vh}
+  .card{width:min(420px,92vw);background:#fff;border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.08);padding:28px}
+  h1{margin:0 0 10px}
+  .muted{color:#666;margin:0 0 20px}
+  label{display:block;margin:10px 0 6px;font-weight:600}
+  input,select{width:100%;padding:10px 12px;border:1px solid #ddd;border-radius:8px}
+  button{width:100%;margin-top:16px;background:#111;color:#fff;padding:12px;border:0;border-radius:9px;cursor:pointer;font-weight:700}
+  .row{display:flex;gap:10px}
+  .row>div{flex:1}
+  .link{margin-top:10px;text-align:center;font-size:.95rem}
+</style>
+</head>
+<body>
+  <div class="card">
+    <h1>Shop Smart</h1>
+    <p class="muted">Login to continue</p>
+
+    <label>Role</label>
+    <select id="role">
+      <option value="user">User</option>
+      <option value="admin">Admin</option>
+    </select>
+
+    <label>Email</label>
+    <input id="email" type="email" placeholder="you@example.com" />
+
+    <label>Password</label>
+    <input id="password" type="password" placeholder="••••••••" />
+
+    <button onclick="login()">Login</button>
+
+    <div class="link">
+      No account? <a href="#" onclick="showSignup()">Sign up</a><br/>
+      <small>Try: <b>admin@shop.com / admin123</b> or <b>user@shop.com / user123</b></small>
+    </div>
+
+    <div id="signup" style="display:none; margin-top:18px; border-top:1px solid #eee; padding-top:18px">
+      <h3>Create account</h3>
+      <div class="row">
+        <div>
+          <label>Name</label>
+          <input id="sname" />
+        </div>
+        <div>
+          <label>Role</label>
+          <select id="srole"><option value="user">User</option><option value="admin">Admin</option></select>
+        </div>
+      </div>
+      <label>Email</label>
+      <input id="semail" type="email" placeholder="you@gmail.com" />
+      <label>Password</label>
+      <input id="spassword" type="password" />
+      <button onclick="signup()">Sign up</button>
+    </div>
+  </div>
+
+<script>
+function showSignup(){ document.getElementById('signup').style.display='block'; }
+
+async function login(){
+  const role = document.getElementById("role").value;
+  const email = (document.getElementById("email").value||"").trim();
+  const password = document.getElementById("password").value;
+
+  if(!email || !password){ alert("Enter email & password"); return; }
+
+  const r = await fetch("/api/login",{method:"POST",headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({email,password})});
+  const data = await r.json();
+  if(r.status!==200){ alert(data.error||"Login failed"); return; }
+
+  // redirect by role
+  if(data.role==="admin") location.href="admin.html";
+  else location.href="index.html";
+}
+
+async function signup(){
+  const name = document.getElementById("sname").value.trim();
+  const email = document.getElementById("semail").value.trim();
+  const password = document.getElementById("spassword").value;
+  const role = document.getElementById("srole").value;
+
+  if(!name || !email || !password){ alert("Fill all signup fields"); return; }
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ alert("Enter valid email"); return; }
+
+  const r = await fetch("/api/signup",{method:"POST",headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({name,email,password,role})});
+  const data = await r.json();
+  if(r.status!==200){ alert(data.error||"Signup failed"); return; }
+  alert("Signup successful. Please login.");
+}
+</script>
+</body>
+</html>

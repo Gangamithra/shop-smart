@@ -1,0 +1,21 @@
+[
+  {
+    "id": 1756720749232,
+    "when": "2025-09-01T09:59:09.232Z",
+    "items": [
+      {
+        "id": 103,
+        "name": "Headphones",
+        "price": 2000,
+        "image": "https://via.placeholder.com/300x200?text=Headphones",
+        "category": "electronics"
+      }
+    ],
+    "total": 2000,
+    "shipTo": {
+      "name": "mithra",
+      "address": "ddc",
+      "email": "mithra13@gmail.com"
+    }
+  }
+]
